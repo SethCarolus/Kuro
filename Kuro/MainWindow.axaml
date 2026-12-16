@@ -2,17 +2,31 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="400"
         x:Class="Kuro.MainWindow"
         Title="Kuro">
-    <DockPanel Margin="10">
-        <!-- Input area at top -->
-        <StackPanel Orientation="Horizontal" DockPanel.Dock="Top" Margin="0,0,0,10">
+    <StackPanel Margin="20">
+        <TextBlock Text="Kuro - Tasks" FontSize="24" FontWeight="Bold" Margin="0,0,0,20"/>
+
+        <!-- Add new task -->
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
             <TextBox x:Name="TaskInput" Width="300" Watermark="Enter task title..." />
-            <Button x:Name="AddButton" Content="Add" Margin="10,0,0,0" Click="AddButton_Click" />
+            <Button x:Name="AddButton" Content="Add" Margin="10,0,0,0" Click="AddButton_Click" Width="80"/>
         </StackPanel>
 
         <!-- Task list -->
-        <ListBox x:Name="TaskList" />
-    </DockPanel>
+        <ListBox x:Name="TaskList" Height="300" SelectionChanged="TaskList_SelectionChanged"/>
+
+        <!-- Edit selected task -->
+        <StackPanel x:Name="EditPanel" IsVisible="False" Margin="0,20,0,0">
+            <TextBlock Text="Edit Task" FontWeight="Bold" Margin="0,0,0,10"/>
+            <CheckBox x:Name="EditCompleted" Content="Completed" Margin="0,0,0,10"/>
+            <TextBox x:Name="EditTitle" Watermark="Title" Margin="0,0,0,10"/>
+            <TextBox x:Name="EditDescription" Watermark="Description" AcceptsReturn="True" Height="80" Margin="0,0,0,10"/>
+            <TextBox x:Name="EditCategory" Watermark="Category" Margin="0,0,0,10"/>
+            <TextBox x:Name="EditTags" Watermark="Tags (comma separated)" Margin="0,0,0,10"/>
+            <Button x:Name="SaveButton" Content="Save" Click="SaveButton_Click" Width="80" HorizontalAlignment="Left" Margin="0,0,10,0"/>
+            <Button x:Name="DeleteButton" Content="Delete" Click="DeleteButton_Click" Width="80" HorizontalAlignment="Left" Background="#FF4444" Foreground="White"/>
+        </StackPanel>
+    </StackPanel>
 </Window>
