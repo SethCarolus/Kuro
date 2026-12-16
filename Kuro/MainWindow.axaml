@@ -5,5 +5,14 @@
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="Kuro.MainWindow"
         Title="Kuro">
-    Welcome to Kuro!
+    <DockPanel Margin="10">
+        <!-- Input area at top -->
+        <StackPanel Orientation="Horizontal" DockPanel.Dock="Top" Margin="0,0,0,10">
+            <TextBox x:Name="TaskInput" Width="300" Watermark="Enter task title..." />
+            <Button x:Name="AddButton" Content="Add" Margin="10,0,0,0" Click="AddButton_Click" />
+        </StackPanel>
+
+        <!-- Task list -->
+        <ListBox x:Name="TaskList" />
+    </DockPanel>
 </Window>
