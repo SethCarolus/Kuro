@@ -2,8 +2,41 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="400"
+        MinWidth="400"
+        MinHeight="800"
+        Width="400"
+        Height="800"
         x:Class="Kuro.MainWindow"
         Title="Kuro">
-    Welcome to Kuro!
+    <ScrollViewer Padding="8">
+        <Grid RowDefinitions="0.5*, 0.5*, 3*, 4*" RowSpacing="8">
+            <TextBlock Grid.Row="0" Text="Tasks" HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+            <!-- Add new task -->
+            <Grid Grid.Row="1" ColumnDefinitions="8*, 2*" ColumnSpacing="4">
+                <TextBox Grid.Column="0" x:Name="TaskInput" PlaceholderText="Task" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+                <Button Grid.Column="1" x:Name="AddButton" Content="Add" Click="AddButton_Click" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+            </Grid>
+
+            <!-- Task list -->
+            <ListBox Grid.Row="2" x:Name="TaskList" SelectionChanged="TaskList_SelectionChanged"/>
+
+            <!-- Edit selected task -->
+            <Grid RowDefinitions="1*, 1*, 1*, 2*, 1*, 1*, 1*" Grid.Row="3" x:Name="EditPanel" IsVisible="False" RowSpacing="8">
+                <TextBlock Grid.Row="0" Text="Edit Task" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+                <CheckBox Grid.Row="1" x:Name="EditCompleted" Content="Completed"/>
+                <TextBox Grid.Row="2" x:Name="EditTitle" PlaceholderText="Title"/>
+                <TextBox Grid.Row="3" x:Name="EditDescription" PlaceholderText="Description" AcceptsReturn="True"/>
+                <TextBox Grid.Row="4" x:Name="EditCategory" PlaceholderText="Category"/>
+                <TextBox Grid.Row="5" x:Name="EditTags" PlaceholderText="Tags (comma separated)"/>
+
+                <Grid Grid.Row="6" ColumnDefinitions="5*, 5*" ColumnSpacing="8">
+                    <Button Grid.Column="0" x:Name="SaveButton" Content="Save" Click="SaveButton_Click" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+                    <Button Grid.Column="1" x:Name="DeleteButton" Content="Delete" Click="DeleteButton_Click" Background="#FF4444" Foreground="White" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+                </Grid>
+            </Grid>
+        </Grid>
+    </ScrollViewer>
 </Window>
