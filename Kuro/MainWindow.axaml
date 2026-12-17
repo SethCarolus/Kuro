@@ -3,30 +3,40 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="400"
+        MinWidth="400"
+        MinHeight="800"
+        Width="400"
+        Height="800"
         x:Class="Kuro.MainWindow"
         Title="Kuro">
-    <StackPanel Margin="20">
-        <TextBlock Text="Kuro - Tasks" FontSize="24" FontWeight="Bold" Margin="0,0,0,20"/>
+    <ScrollViewer Padding="8">
+        <Grid RowDefinitions="0.5*, 0.5*, 3*, 4*" RowSpacing="8">
+            <TextBlock Grid.Row="0" Text="Tasks" HorizontalAlignment="Center" VerticalAlignment="Center" />
 
-        <!-- Add new task -->
-        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-            <TextBox x:Name="TaskInput" Width="300" Watermark="Enter task title..." />
-            <Button x:Name="AddButton" Content="Add" Margin="10,0,0,0" Click="AddButton_Click" Width="80"/>
-        </StackPanel>
+            <!-- Add new task -->
+            <Grid Grid.Row="1" ColumnDefinitions="8*, 2*" ColumnSpacing="4">
+                <TextBox Grid.Column="0" x:Name="TaskInput" PlaceholderText="Task" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+                <Button Grid.Column="1" x:Name="AddButton" Content="Add" Click="AddButton_Click" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+            </Grid>
 
-        <!-- Task list -->
-        <ListBox x:Name="TaskList" Height="300" SelectionChanged="TaskList_SelectionChanged"/>
+            <!-- Task list -->
+            <ListBox Grid.Row="2" x:Name="TaskList" SelectionChanged="TaskList_SelectionChanged"/>
 
-        <!-- Edit selected task -->
-        <StackPanel x:Name="EditPanel" IsVisible="False" Margin="0,20,0,0">
-            <TextBlock Text="Edit Task" FontWeight="Bold" Margin="0,0,0,10"/>
-            <CheckBox x:Name="EditCompleted" Content="Completed" Margin="0,0,0,10"/>
-            <TextBox x:Name="EditTitle" Watermark="Title" Margin="0,0,0,10"/>
-            <TextBox x:Name="EditDescription" Watermark="Description" AcceptsReturn="True" Height="80" Margin="0,0,0,10"/>
-            <TextBox x:Name="EditCategory" Watermark="Category" Margin="0,0,0,10"/>
-            <TextBox x:Name="EditTags" Watermark="Tags (comma separated)" Margin="0,0,0,10"/>
-            <Button x:Name="SaveButton" Content="Save" Click="SaveButton_Click" Width="80" HorizontalAlignment="Left" Margin="0,0,10,0"/>
-            <Button x:Name="DeleteButton" Content="Delete" Click="DeleteButton_Click" Width="80" HorizontalAlignment="Left" Background="#FF4444" Foreground="White"/>
-        </StackPanel>
-    </StackPanel>
+            <!-- Edit selected task -->
+            <Grid RowDefinitions="1*, 1*, 1*, 2*, 1*, 1*, 1*" Grid.Row="3" x:Name="EditPanel" IsVisible="False" RowSpacing="8">
+                <TextBlock Grid.Row="0" Text="Edit Task" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+                <CheckBox Grid.Row="1" x:Name="EditCompleted" Content="Completed"/>
+                <TextBox Grid.Row="2" x:Name="EditTitle" PlaceholderText="Title"/>
+                <TextBox Grid.Row="3" x:Name="EditDescription" PlaceholderText="Description" AcceptsReturn="True"/>
+                <TextBox Grid.Row="4" x:Name="EditCategory" PlaceholderText="Category"/>
+                <TextBox Grid.Row="5" x:Name="EditTags" PlaceholderText="Tags (comma separated)"/>
+
+                <Grid Grid.Row="6" ColumnDefinitions="5*, 5*" ColumnSpacing="8">
+                    <Button Grid.Column="0" x:Name="SaveButton" Content="Save" Click="SaveButton_Click" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+                    <Button Grid.Column="1" x:Name="DeleteButton" Content="Delete" Click="DeleteButton_Click" Background="#FF4444" Foreground="White" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+                </Grid>
+            </Grid>
+        </Grid>
+    </ScrollViewer>
 </Window>
