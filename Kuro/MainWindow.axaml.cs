@@ -22,6 +22,9 @@ public partial class MainWindow : Window
         // fallback category so tasks always have a parent, like we spoke about before. remove it if you dont like it, but i think it works well
         _categories.Add(new Category { Name = "General" });
 
+        EditPriority.ItemsSource = Enum.GetValues<Priority>();
+        EditCategoryPriority.ItemsSource = Enum.GetValues<Priority>();
+
         // set once, never reset again
         CategoryView.ItemsSource = _categories;
 
@@ -77,6 +80,7 @@ public partial class MainWindow : Window
         CategoryEdit.IsVisible = true;
 
         EditCategoryName.Text = category.Name;
+        EditCategoryPriority.SelectedItem = category.Priority;
     }
 
     private void TaskRow_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
@@ -96,6 +100,7 @@ public partial class MainWindow : Window
         EditDescription.Text = task.Description;
         EditCategory.Text = task.Category.Name;
         EditTags.Text = string.Join(", ", task.Tags);
+        EditPriority.SelectedItem = task.Priority;
     }
 
     private void SaveTaskButton_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
@@ -107,6 +112,7 @@ public partial class MainWindow : Window
         _selectedTask.Title = EditTitle.Text?.Trim() ?? "";
         _selectedTask.Description = EditDescription.Text?.Trim() ?? "";
         _selectedTask.Tags = ParseTags(EditTags.Text);
+        _selectedTask.Priority = EditPriority.SelectedItem as Priority?;
 
         RefreshList();
     }
@@ -125,7 +131,28 @@ public partial class MainWindow : Window
             return;
 
         _selectedCategory.Name = name;
+        _selectedCategory.Priority = EditCategoryPriority.SelectedItem as Priority?;
 
+        RefreshList();
+    }
+
+    private void ClearPriorityButton_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (_selectedTask == null)
+            return;
+
+        _selectedTask.Priority = null;
+        EditPriority.SelectedItem = null;
+        RefreshList();
+    }
+
+    private void ClearCategoryPriorityButton_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (_selectedCategory == null)
+            return;
+
+        _selectedCategory.Priority = null;
+        EditCategoryPriority.SelectedItem = null;
         RefreshList();
     }
 
