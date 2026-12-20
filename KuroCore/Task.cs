@@ -3,12 +3,13 @@ using System.Runtime.CompilerServices;
 
 namespace KuroCore;
 
-// notify so the title updates without rebuilding the list
+// notify so the pill and the title update without rebuilding the list
 public class Task : INotifyPropertyChanged
 {
     private string _title = "";
     private string _description = "";
     private bool _isCompleted;
+    private Priority? _priority;
 
     public int Id { get; set; }
 
@@ -33,6 +34,13 @@ public class Task : INotifyPropertyChanged
     public DateTime CreatedAt { get; set; } = DateTime.Now;
     public DateTime? DueDate { get; set; }
     public required Category Category { get; set; }
+
+    public Priority? Priority
+    {
+        get => _priority;
+        set { _priority = value; OnPropertyChanged(); }
+    }
+
     public List<string> Tags { get; set; } = new();
 
     public event PropertyChangedEventHandler? PropertyChanged;
