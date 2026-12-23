@@ -1,5 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 
+namespace KuroCore;
+
 public class Tag
 {
     public required int Id { get; set; }

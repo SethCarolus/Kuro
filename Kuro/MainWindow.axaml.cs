@@ -28,6 +28,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     public ICommand DeleteCategoryCommand { get; }
     public ICommand ClearCategoryPriorityCommand { get; } 
 
+    public ICommand AddCategoryCommand { get; }
+
     public string? TaskName
     {
         get => _taskName;
@@ -122,6 +124,17 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         }
     }
 
+    public string? CategoryName
+    {
+        get => _categoryName;
+        set
+        {
+            if (_categoryName == value) return;
+            _categoryName = value;
+            OnPropertyChanged();
+        }
+    }
+
     public MainWindow()
     {
         ShowTaskCommand = new RelayCommand<Task>(parameter =>
@@ -142,10 +155,10 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         SaveCategoryCommand = new RelayCommand(SaveCategory);
         DeleteCategoryCommand  = new RelayCommand(DeleteCategory);
         ClearCategoryPriorityCommand = new RelayCommand(ClearCategoryPriority); 
-        
-        InitializeComponent();
 
-        reset();
+        AddCategoryCommand = new RelayCommand(AddCategory);
+
+        InitializeComponent();
 
         TaskCategory = Categories[0];
 
@@ -162,13 +175,13 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     private void AddTask()
     {
-        if (string.IsNullOrEmpty(TaskName))
+        if (string.IsNullOrWhiteSpace(TaskName))
             return;
 
         if (TaskCategory == null)
             return;
 
-        var task = new Task(_nextId++, TaskName, DateTime.Now)
+        var task = new Task(GetNextTaskId(), TaskName, DateTime.Now)
         {
             Category = TaskCategory
         };
@@ -319,12 +332,33 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         }
     }
 
+    private void AddCategory()
+    {
+        if (string.IsNullOrWhiteSpace(CategoryName))
+        {
+            return;
+        }
+
+        var category = new Category(GetNextCategoryId(), CategoryName);
+        Categories.Add(category);
+        CategoryName = "";
+    }
+
     public new event PropertyChangedEventHandler? PropertyChanged;
 
     private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
         => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
 
-    private int _nextId = 1;
+
+    private int GetNextTaskId()
+    {
+        return Tasks.Count == 0 ? 0 : Tasks.Max(t => t.Id) + 1;
+    }
+
+    private int GetNextCategoryId()
+    {
+        return Categories.Count == 0 ? 0 : Categories.Max(c => c.Id) + 1;
+    }
 
     private string? _taskName;
     private Category? _taskCategory;
@@ -339,4 +373,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     private bool _isEdit;
     private bool _isCategoryEdit;
     private bool _isTaskEdit; 
+
+    private string? _categoryName;
 }
