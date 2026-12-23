@@ -1,31 +1,21 @@
-using System.Collections.ObjectModel;
-using System.ComponentModel;
-using System.Runtime.CompilerServices;
-
 namespace KuroCore;
 
-// notify so the pill and the name update without rebuilding the list
-public class Category : INotifyPropertyChanged
+public class Category
 {
-    private string _name = "";
-    private Priority? _priority;
+    public int Id { get; set; } 
+    public string Name { get; set; }
+    public Priority? Priority { get; set; }
 
-    public required string Name
+    public Category(int id, string name)
     {
-        get => _name;
-        set { _name = value; OnPropertyChanged(); }
+        Id = id;
+        Name = name;
     }
 
-    public Priority? Priority
+    public Category(Category other)
     {
-        get => _priority;
-        set { _priority = value; OnPropertyChanged(); }
+        Id = other.Id;
+        Name = other.Name;
+        Priority = other.Priority;
     }
-
-    public ObservableCollection<Task> Tasks { get; } = new();
-
-    public event PropertyChangedEventHandler? PropertyChanged;
-
-    private void OnPropertyChanged([CallerMemberName] string? name = null)
-        => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 }

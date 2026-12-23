@@ -1,10 +1,19 @@
 namespace KuroCore;
 
-// same structure as yours, cant remeber if you said you want enums for this or something else
-
-public enum Priority
+public class Priority 
 {
-    LOW,
-    MEDIUM,
-    HIGH
+    public int Id { get; set; } 
+    public string Name { get; set; }
+
+    public Priority(int id, string name)
+    {
+        Id = id;
+        Name = name;
+    }
+
+    public Priority(Priority other)
+    {
+        Id = other.Id;
+        Name = other.Name;
+    }
 }

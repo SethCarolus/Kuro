@@ -1,96 +1,183 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:local="using:Kuro"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:controls="clr-namespace:Kuro.Controls"
         xmlns:core="clr-namespace:KuroCore;assembly=KuroCore"
         mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="400"
-        MinWidth="400"
-        MinHeight="800"
-        Width="400"
-        Height="800"
+        MinWidth="1000"
+        MinHeight="600"
+        Width="1000"
+        Height="600"
+        Title="Kuro"
         x:Class="Kuro.MainWindow"
-        Title="Kuro">
-    <ScrollViewer Padding="8">
-        <Grid RowDefinitions="0.5*, 0.5*, 3*, 4*" RowSpacing="8">
-            <TextBlock Grid.Row="0" Text="Tasks" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        x:DataType="local:MainWindow"
+        FontSize="14"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="-1"
+        >
 
-            <!-- Add new task -->
-            <Grid Grid.Row="1" ColumnDefinitions="5*, 5*, Auto" ColumnSpacing="4">
-                <TextBox Grid.Column="0" x:Name="TaskInput" PlaceholderText="Task" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
-                <TextBox Grid.Column="1" x:Name="CategoryInput" PlaceholderText="Category" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
-                <Button Grid.Column="2" x:Name="AddButton" Content="Add" Click="AddButton_Click" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
-            </Grid>
+    <Grid RowDefinitions="64, 1*" ColumnDefinitions="204, 4*, 6*" Margin="16">
+        <StackPanel VerticalAlignment="Center" Orientation="Horizontal" Spacing="8" Margin="8">
+            <Label Content="K" FontWeight="Bold" />
+            <Label Content="Kuro"/>
+        </StackPanel>
 
-            <!-- categories with their tasks -->
-            <ItemsControl Grid.Row="2" x:Name="CategoryView">
-                <ItemsControl.ItemTemplate>
+        <Label Grid.Row="0" Grid.Column="1" Content="My Workspace" VerticalAlignment="Center"/>
+        
+        <Button Grid.Column="2" Content="All Tasks" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+
+        <Grid Grid.Row="1" Grid.Column="0" RowDefinitions="0.5*, 7*, 2*" Margin="8">
+            <Label Grid.Row="0" Content="CATEGORIES" FontSize="12"/>
+
+            <ListBox Grid.Row="1" ItemsSource="{Binding Categories}">
+                <ListBox.Styles>
+                    <Style Selector="ListBoxItem">
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+                    </Style>
+                </ListBox.Styles>
+
+                <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="core:Category">
-                        <StackPanel Margin="0,0,0,8">
-                            <Button Tag="{Binding}" Click="CategoryRow_Click"
-                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <controls:PriorityPill Value="{Binding Priority}"/>
-                                    <TextBlock Text="{Binding Name}" FontWeight="Bold" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </Button>
-
-                            <ItemsControl ItemsSource="{Binding Tasks}" Margin="16,4,0,0">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="core:Task">
-                                        <Button Tag="{Binding}" Click="TaskRow_Click"
-                                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
-                                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                                <controls:PriorityPill Value="{Binding Priority}"/>
-                                                <TextBlock Text="{Binding Title}" VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </Button>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
+                        <Button Command="{Binding $parent[Window].DataContext.ShowCategoryCommand}" 
+                                CommandParameter="{Binding .}"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Left"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Padding="8">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Name}"/>
+                            </StackPanel>
+                        </Button> 
                     </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
+                </ListBox.ItemTemplate>
+            </ListBox>
 
-            <!-- edit pane, shows either the task body or the category body -->
-            <Grid Grid.Row="3" x:Name="EditPanel" IsVisible="False">
-                <Grid x:Name="TaskEdit" IsVisible="False" RowDefinitions="1*, 1*, 1*, 2*, 1*, 1*, 1*, 1*" RowSpacing="8">
-                    <TextBlock Grid.Row="0" Text="Edit Task" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-
-                    <CheckBox Grid.Row="1" x:Name="EditCompleted" Content="Completed"/>
-                    <TextBox Grid.Row="2" x:Name="EditTitle" PlaceholderText="Title"/>
-                    <TextBox Grid.Row="3" x:Name="EditDescription" PlaceholderText="Description" AcceptsReturn="True"/>
-                    <TextBox Grid.Row="4" x:Name="EditCategory" PlaceholderText="Category" IsReadOnly="True"/>
-                    <TextBox Grid.Row="5" x:Name="EditTags" PlaceholderText="Tags (comma separated)"/>
-
-                    <Grid Grid.Row="6" ColumnDefinitions="5*, 5*" ColumnSpacing="8">
-                        <ComboBox Grid.Column="0" x:Name="EditPriority" PlaceholderText="Priority" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
-                        <Button Grid.Column="1" x:Name="ClearPriorityButton" Content="Clear Priority" Click="ClearPriorityButton_Click" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
-                    </Grid>
-
-                    <Grid Grid.Row="7" ColumnDefinitions="5*, 5*" ColumnSpacing="8">
-                        <Button Grid.Column="0" x:Name="SaveTaskButton" Content="Save" Click="SaveTaskButton_Click" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
-                        <Button Grid.Column="1" x:Name="DeleteTaskButton" Content="Delete" Click="DeleteTaskButton_Click" Background="#FF4444" Foreground="White" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
-                    </Grid>
+            <StackPanel VerticalAlignment="Bottom" Grid.Row="2" Spacing="4">
+                <Label Content="New Category" FontSize="12"/>
+                <Grid ColumnDefinitions="7*, 3*" ColumnSpacing="4">
+                    <TextBox Grid.Column="0" Text="{Binding CategoryName, Mode=TwoWay}" PlaceholderText="Name" HorizontalAlignment="Stretch" />
+                    <Button Grid.Column="1" Command="{Binding AddCategoryCommand}" Content="Add" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
                 </Grid>
-
-                <Grid x:Name="CategoryEdit" IsVisible="False" RowDefinitions="1*, 1*, 1*, 1*" RowSpacing="8">
-                    <TextBlock Grid.Row="0" Text="Edit Category" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-
-                    <TextBox Grid.Row="1" x:Name="EditCategoryName" PlaceholderText="Category name"/>
-
-                    <Grid Grid.Row="2" ColumnDefinitions="5*, 5*" ColumnSpacing="8">
-                        <ComboBox Grid.Column="0" x:Name="EditCategoryPriority" PlaceholderText="Priority" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
-                        <Button Grid.Column="1" x:Name="ClearCategoryPriorityButton" Content="Clear Priority" Click="ClearCategoryPriorityButton_Click" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
-                    </Grid>
-
-                    <Grid Grid.Row="3" ColumnDefinitions="5*, 5*" ColumnSpacing="8">
-                        <Button Grid.Column="0" x:Name="SaveCategoryButton" Content="Save" Click="SaveCategoryButton_Click" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
-                        <Button Grid.Column="1" x:Name="DeleteCategoryButton" Content="Delete Category" Click="DeleteCategoryButton_Click" Background="#FF4444" Foreground="White" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
-                    </Grid>
-                </Grid>
-            </Grid>
+            </StackPanel>
         </Grid>
-    </ScrollViewer>
+
+        <StackPanel Grid.Row="1" Grid.Column="1" Margin="8" Spacing="8">
+            <TextBlock Text="Tasks" FontSize="24" FontWeight="Bold" />
+
+            <Grid ColumnDefinitions="4*, 4*, 2*" ColumnSpacing="4">
+                <TextBox Grid.Column="0" PlaceholderText="Add a task" Text="{Binding TaskName}"/>
+                <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Categories}" SelectedItem="{Binding TaskCategory, Mode=TwoWay}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Name}"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ComboBox>
+                <Button Grid.Column="2" Content="Add" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalAlignment="Stretch" Command="{Binding AddTaskCommand}"/>
+            </Grid>
+
+            <ListBox ItemsSource="{Binding Tasks}" SelectedItem="{Binding SelectedTask}">
+
+                <ListBox.Styles>
+                    <Style Selector="ListBoxItem">
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+                    </Style>
+                </ListBox.Styles>
+
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Button Command="{Binding $parent[Window].DataContext.ShowTaskCommand}" 
+                                CommandParameter="{Binding .}"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Left"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Padding="8">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Name}"/>
+                                <TextBlock Text="{Binding Category.Name, TargetNullValue='No Category', FallbackValue='No Category'}" FontSize="12" FontWeight="Light"/>
+                            </StackPanel>
+                        </Button>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </StackPanel>
+
+            <!-- edit pane, shows either the task body or the category body  -->
+        <Grid Grid.Row="1" Grid.Column="2" IsVisible="{Binding IsEdit}" Margin="16">
+
+            <ScrollViewer IsVisible="{Binding IsTaskEdit}">
+            <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="8*,2*">
+                    <StackPanel Grid.Column="0">
+                        <Label Grid.Row="0" Content="TASK DETAILS" FontSize="12"/>
+                        <TextBlock Text="{Binding SelectedTask.Name}" FontSize="24" FontWeight="Bold" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="Close" HorizontalAlignment="Right"/>
+                </Grid>
+
+                <CheckBox  IsChecked="{Binding EditTask.IsCompleted, Mode=TwoWay}" Content="Completed"/>
+
+                <TextBox Text="{Binding EditTask.Name, Mode=TwoWay}" PlaceholderText="Name"/>
+                <TextBox Text="{Binding EditTask.Description, Mode=TwoWay}" PlaceholderText="Description" AcceptsReturn="True" MinHeight="72"/>
+                <TextBox Text="{Binding EditTask.Category.Name}" IsReadOnly="True"/>
+                <TextBox x:Name="EditTags" PlaceholderText="Tags (comma separated)"/>
+
+                <Grid ColumnDefinitions="5*, 5*" ColumnSpacing="8">
+                    <ComboBox Grid.Column="0" ItemsSource="{Binding Priorities}" SelectedItem="{Binding EditTask.Priority, Mode=TwoWay}" PlaceholderText="Priority" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"> 
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="core:Priority">
+                                <TextBlock Text="{Binding Name}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ComboBox>
+
+                    <Button Grid.Column="1" Command="{Binding ClearTaskPriorityCommand}" Content="Clear Priority" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+                </Grid>
+
+                <Grid Grid.Row="7" ColumnDefinitions="5*, 5*" ColumnSpacing="8">
+                    <Button Grid.Column="0" Command="{Binding SaveTaskCommand}" Content="Save" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+                    <Button Grid.Column="1" Command="{Binding DeleteTaskCommand}" Content="Delete" Background="#FF4444" Foreground="White" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+                </Grid>
+            </StackPanel>
+            </ScrollViewer>
+
+            <ScrollViewer IsVisible="{Binding IsCategoryEdit}">
+                <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="8*,2*">
+                        <StackPanel Grid.Column="0">
+                            <Label Grid.Row="0" Content="CATEGORY DETAILS" FontSize="12"/>
+                            <TextBlock Text="{Binding SelectedCategory.Name}" FontSize="24" FontWeight="Bold" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Close" HorizontalAlignment="Right"/>
+                    </Grid>
+                    
+                    <TextBox Text="{Binding EditCategory.Name, Mode=TwoWay}" PlaceholderText="Name"/>
+
+                    <Grid ColumnDefinitions="5*, 5*" ColumnSpacing="8">
+                        <ComboBox Grid.Column="0" ItemsSource="{Binding Priorities}" SelectedItem="{Binding EditCategory.Priority, Mode=TwoWay}" PlaceholderText="Priority" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"> 
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="core:Priority">
+                                    <TextBlock Text="{Binding Name}"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ComboBox>
+                        
+                        <Button Grid.Column="1" Command="{Binding ClearCategoryPriorityCommand}" Content="Clear Priority" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="5*, 5*" ColumnSpacing="8">
+                        <Button Grid.Column="0"  Command="{Binding SaveCategoryCommand}" Content="Save" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+                        <Button Grid.Column="1" Command="{Binding DeleteCategoryCommand}" Content="Delete Category" Background="#FF4444" Foreground="White" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+                    </Grid>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
 </Window>
