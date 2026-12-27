@@ -1,4 +1,7 @@
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.Media;
 using KuroCore;
 using System;
 using System.Collections.Generic;
@@ -6,7 +9,6 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
 using System.Runtime.CompilerServices;
-using System.Security.AccessControl;
 using System.Windows.Input;
 
 namespace Kuro;
@@ -29,6 +31,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     public ICommand ClearCategoryPriorityCommand { get; } 
 
     public ICommand AddCategoryCommand { get; }
+    public ICommand ShowAllCommand { get; }
+    public ICommand CloseCommand { get; }
 
     public string? TaskName
     {
@@ -38,6 +42,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             if (_taskName == value) return;
             _taskName = value;
             OnPropertyChanged();
+            RefreshCanExecute();
         }
     }
 
@@ -48,6 +53,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             if (_taskCategory== value) return;
             _taskCategory= value;
             OnPropertyChanged();
+            RefreshCanExecute();
         }
     }
 
@@ -61,6 +67,25 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             OnPropertyChanged();
         }
     }
+
+    public Category? FilterCategory
+    {
+        get => _filterCategory;
+        set
+        {
+            if (_filterCategory == value) return;
+            _filterCategory = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(IsAllSelected));
+            OnPropertyChanged(nameof(VisibleTasks));
+        }
+    }
+
+    public bool IsAllSelected => FilterCategory == null;
+
+    public List<Task> VisibleTasks => FilterCategory == null
+        ? Tasks.ToList()
+        : Tasks.Where(t => t.Category == FilterCategory).ToList();
 
     public Task? SelectedTask
     {
@@ -81,6 +106,20 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             if (_editTask == value) return;
             _editTask = value;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(EditTaskName));
+            RefreshCanExecute();
+        }
+    }
+
+    public string? EditTaskName
+    {
+        get => _editTask?.Name;
+        set
+        {
+            if (_editTask == null || _editTask.Name == value) return;
+            _editTask.Name = value ?? "";
+            OnPropertyChanged();
+            RefreshCanExecute();
         }
     }
 
@@ -92,6 +131,20 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             if (_editCategory == value) return;
             _editCategory = value;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(EditCategoryName));
+            RefreshCanExecute();
+        }
+    }
+
+    public string? EditCategoryName
+    {
+        get => _editCategory?.Name;
+        set
+        {
+            if (_editCategory == null || _editCategory.Name == value) return;
+            _editCategory.Name = value ?? "";
+            OnPropertyChanged();
+            RefreshCanExecute();
         }
     }
 
@@ -132,8 +185,11 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             if (_categoryName == value) return;
             _categoryName = value;
             OnPropertyChanged();
+            RefreshCanExecute();
         }
     }
+
+    public new event PropertyChangedEventHandler? PropertyChanged;
 
     public MainWindow()
     {
@@ -142,8 +198,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             if (parameter is Task task)
                 ShowTask(task);
         });
-        AddTaskCommand = new RelayCommand(AddTask);
-        SaveTaskCommand = new RelayCommand(SaveTask);
+        AddTaskCommand = new RelayCommand(AddTask, () => !string.IsNullOrWhiteSpace(TaskName) && TaskCategory != null);
+        SaveTaskCommand = new RelayCommand(SaveTask, () => !string.IsNullOrWhiteSpace(EditTask?.Name));
         DeleteTaskCommand  = new RelayCommand(DeleteTask);
         ClearTaskPriorityCommand = new RelayCommand(ClearTaskPriority);
 
@@ -152,25 +208,19 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             if (parameter is Category category)
                 ShowCategory(category);
         });       
-        SaveCategoryCommand = new RelayCommand(SaveCategory);
+        SaveCategoryCommand = new RelayCommand(SaveCategory, () => !string.IsNullOrWhiteSpace(EditCategory?.Name));
         DeleteCategoryCommand  = new RelayCommand(DeleteCategory);
         ClearCategoryPriorityCommand = new RelayCommand(ClearCategoryPriority); 
 
-        AddCategoryCommand = new RelayCommand(AddCategory);
+        AddCategoryCommand = new RelayCommand(AddCategory, () => !string.IsNullOrWhiteSpace(CategoryName));
+        ShowAllCommand = new RelayCommand(ShowAll);
+        CloseCommand = new RelayCommand(reset);
 
         InitializeComponent();
 
         TaskCategory = Categories[0];
 
         DataContext = this;
-    }
-
-    private List<string> ParseTags(string? input)
-    {
-        // if (string.IsNullOrWhiteSpace(input))
-        //     return new List<string>();
-        // return input.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
-        return [];
     }
 
     private void AddTask()
@@ -186,14 +236,17 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             Category = TaskCategory
         };
         Tasks.Add(task);
+        RefreshTasks();
 
         TaskName = "";
+        TaskInput.Focus();
     }
 
     private void ShowTask(Task task)
     {
         SelectedTask = task;
         EditTask = new Task(SelectedTask);
+        EditTask.Category = Categories.FirstOrDefault(c => c.Id == SelectedTask.Category?.Id);
 
         SetMode(Mode.TASK_EDIT);
     }
@@ -201,6 +254,9 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     private void SaveTask()
     {
         if (SelectedTask == null || EditTask == null)
+            return;
+
+        if (string.IsNullOrWhiteSpace(EditTask.Name))
             return;
 
         var index = Tasks.IndexOf(SelectedTask);
@@ -220,48 +276,83 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             EditTask.Priority,
             EditTask.Tags);
 
+        RefreshTasks();
         reset();
     }
 
-    private void DeleteTask()
+    private async void DeleteTask()
     {
         if (SelectedTask == null) 
             return;
+
+        if (!await Confirm("Delete this task?"))
+            return;
+
         Tasks.Remove(SelectedTask);
+        RefreshTasks();
         reset();
     }
 
     private void ClearTaskPriority()
     {
-        EditTask?.Priority = null;
+        if (EditTask == null)
+            return;
+
+        EditTask = new Task(EditTask) { Priority = null };
+    }
+
+    private void ShowAll()
+    {
+        FilterCategory = null;
+        reset();
     }
 
     private void ShowCategory(Category category)
     {
         SelectedCategory = category;
         EditCategory = new Category(SelectedCategory); 
+        FilterCategory = category;
 
         SetMode(Mode.CATEGORY_EDIT);
     }
 
-    private void DeleteCategory()
+    private async void DeleteCategory()
     {
         if (SelectedCategory == null || Categories.Count == 1 || SelectedCategory == Categories[0])
         {
             return; // We must have atleast one category
         }
 
-        foreach (var t in Tasks.Where(t => t.Category == _selectedCategory))
+        if (!await Confirm("Delete this category? Its tasks will move to General."))
+            return;
+
+        var deleted = SelectedCategory;
+        var fallback = Categories[0];
+
+        if (TaskCategory == deleted)
+            TaskCategory = fallback;
+
+        if (FilterCategory == deleted)
+            FilterCategory = null;
+
+        for (var i = 0; i < Tasks.Count; i++)
         {
-            t.Category = Categories[0];
+            if (Tasks[i].Category != deleted)
+                continue;
+
+            Tasks[i] = new Task(Tasks[i]) { Category = fallback };
         }
 
-        Categories.Remove(SelectedCategory);
+        Categories.Remove(deleted);
         reset();
+        RefreshTasks();
     }
     private void SaveCategory()
     {
         if (SelectedCategory == null || EditCategory == null)
+            return;
+
+        if (string.IsNullOrWhiteSpace(EditCategory.Name))
             return;
 
         var oldCategory = SelectedCategory;
@@ -271,7 +362,16 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             return;
 
         var updatedCategory = new Category(EditCategory);
+        var wasTaskCategory = TaskCategory == oldCategory;
+        var wasFilterCategory = FilterCategory == oldCategory;
+
         Categories[index] = updatedCategory;
+
+        if (wasTaskCategory)
+            TaskCategory = updatedCategory;
+
+        if (wasFilterCategory)
+            FilterCategory = updatedCategory;
 
         for (var i = 0; i < Tasks.Count; i++)
         {
@@ -287,10 +387,14 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         }
 
         reset();
+        RefreshTasks();
     }
     private void ClearCategoryPriority()
     {
-        EditCategory?.Priority = null;
+        if (EditCategory == null)
+            return;
+
+        EditCategory = new Category(EditCategory) { Priority = null };
     }
 
     private void reset()
@@ -344,7 +448,44 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         CategoryName = "";
     }
 
-    public new event PropertyChangedEventHandler? PropertyChanged;
+    private async System.Threading.Tasks.Task<bool> Confirm(string message)
+    {
+        var confirmed = false;
+        var dialog = new Window
+        {
+            Title = "Confirm",
+            Width = 320,
+            Height = 160,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner
+        };
+
+        var deleteButton = new Button { Content = "Delete", HorizontalAlignment = HorizontalAlignment.Right };
+        var cancelButton = new Button { Content = "Cancel" };
+        var buttons = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Spacing = 8,
+            Children = { cancelButton, deleteButton }
+        };
+
+        cancelButton.Click += (_, _) => dialog.Close();
+        deleteButton.Click += (_, _) => { confirmed = true; dialog.Close(); };
+
+        dialog.Content = new StackPanel
+        {
+            Margin = new Thickness(16),
+            Spacing = 12,
+            Children =
+            {
+                new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap },
+                buttons
+            }
+        };
+
+        await dialog.ShowDialog(this);
+        return confirmed;
+    }
 
     private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
         => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
@@ -360,8 +501,22 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         return Categories.Count == 0 ? 0 : Categories.Max(c => c.Id) + 1;
     }
 
+    private void RefreshTasks()
+    {
+        OnPropertyChanged(nameof(VisibleTasks));
+    }
+
+    private void RefreshCanExecute()
+    {
+        (AddTaskCommand as RelayCommand)?.RaiseCanExecuteChanged();
+        (SaveTaskCommand as RelayCommand)?.RaiseCanExecuteChanged();
+        (AddCategoryCommand as RelayCommand)?.RaiseCanExecuteChanged();
+        (SaveCategoryCommand as RelayCommand)?.RaiseCanExecuteChanged();
+    }
+
     private string? _taskName;
     private Category? _taskCategory;
+    private Category? _filterCategory;
 
     private Task? _selectedTask;
 
