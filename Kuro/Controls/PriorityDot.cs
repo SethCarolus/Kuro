@@ -1,16 +1,16 @@
 using Avalonia;
 using Avalonia.Controls.Shapes;
 using Avalonia.Media;
-using KuroCore;
 
+using Kuro.Models;
 namespace Kuro.Controls;
 
 public class PriorityDot : Ellipse
 {
-    public static readonly StyledProperty<Priority?> ValueProperty =
-        AvaloniaProperty.Register<PriorityDot, Priority?>(nameof(Value));
+    public static readonly StyledProperty<PriorityModel?> ValueProperty =
+        AvaloniaProperty.Register<PriorityDot, PriorityModel?>(nameof(Value));
 
-    public Priority? Value
+    public PriorityModel? Value
     {
         get => GetValue(ValueProperty);
         set => SetValue(ValueProperty, value);

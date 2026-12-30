@@ -1,0 +1,64 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Kuro.ViewModels"
+             xmlns:model="using:Kuro.Models"
+             mc:Ignorable="d"
+             d:DesignWidth="800"
+             d:DesignHeight="450"
+             x:Class="Kuro.Views.EditTaskView"
+             x:DataType="vm:EditTaskViewModel">
+  <Grid IsVisible="{Binding IsOpen}"
+        Margin="8"
+        RowDefinitions="Auto, Auto, Auto, *, Auto, Auto, Auto"
+        RowSpacing="8">
+    <Grid Grid.Row="0" ColumnDefinitions="*, Auto" ColumnSpacing="8">
+      <StackPanel Grid.Column="0">
+        <Label Grid.Row="0" Content="TASK DETAILS" FontSize="12"/>
+        <TextBlock Text="{Binding SelectedTask.Name}" FontSize="24" FontWeight="Bold" />
+      </StackPanel>
+      <Button Grid.Column="1" Command="{Binding CloseEditorCommand}" Content="Close" HorizontalAlignment="Right"/>
+    </Grid>
+
+    <CheckBox Grid.Row="1" IsChecked="{Binding EditTask.IsCompleted, Mode=TwoWay}" Content="Completed"/>
+
+    <TextBox Grid.Row="2"
+             Text="{Binding EditTask.Name, Mode=TwoWay}"
+             PlaceholderText="Name"
+             HorizontalAlignment="Stretch"/>
+    <TextBox Grid.Row="3"
+             Text="{Binding EditTask.Description, Mode=TwoWay}"
+             PlaceholderText="Description"
+             AcceptsReturn="True"
+             TextWrapping="Wrap"
+             VerticalContentAlignment="Top"
+             HorizontalAlignment="Stretch"
+             VerticalAlignment="Stretch"
+             MinHeight="72"/>
+    <ComboBox Grid.Row="4" ItemsSource="{Binding Categories}" SelectedItem="{Binding EditTask.Category, Mode=TwoWay}" HorizontalAlignment="Stretch">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="model:CategoryModel">
+          <TextBlock Text="{Binding Name}"/>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ComboBox>
+
+    <Grid Grid.Row="5" ColumnDefinitions="*, *" ColumnSpacing="8">
+      <ComboBox Grid.Column="0" ItemsSource="{Binding Priorities}" SelectedItem="{Binding EditTask.Priority, Mode=TwoWay}" PlaceholderText="Priority" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="model:PriorityModel">
+            <TextBlock Text="{Binding Name}"/>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ComboBox>
+
+      <Button Grid.Column="1" Command="{Binding ClearTaskPriorityCommand}" Content="Clear Priority" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+    </Grid>
+
+    <Grid Grid.Row="6" ColumnDefinitions="*, *" ColumnSpacing="8">
+      <Button Grid.Column="0" Command="{Binding SaveTaskCommand}" Content="Save" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+      <Button Grid.Column="1" Command="{Binding DeleteTaskCommand}" Content="Delete" Background="#FF4444" Foreground="White" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+    </Grid>
+  </Grid>
+</UserControl>

@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Kuro.ViewModels"
+             xmlns:model="using:Kuro.Models"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="Kuro.Views.EditCategoryView"
+             x:DataType="vm:EditCategoryViewModel">
+
+  <StackPanel Spacing="8">
+    <Grid ColumnDefinitions="8*,2*">
+      <StackPanel Grid.Column="0">
+        <Label Grid.Row="0" Content="CATEGORY DETAILS" FontSize="12"/>
+        <TextBlock Text="{Binding SelectedCategory.Name}" FontSize="24" FontWeight="Bold" />
+      </StackPanel>
+      <Button Grid.Column="1" Command="{Binding CloseEditorCommand}" Content="Close" HorizontalAlignment="Right"/>
+    </Grid>
+
+    <TextBox Text="{Binding EditCategory.Name, Mode=TwoWay}" PlaceholderText="Name"/>
+
+    <Grid ColumnDefinitions="5*, 5*" ColumnSpacing="8">
+      <ComboBox Grid.Column="0" ItemsSource="{Binding Priorities}" SelectedItem="{Binding EditCategory.Priority, Mode=TwoWay}" PlaceholderText="Priority" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="model:PriorityModel">
+            <TextBlock Text="{Binding Name}"/>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ComboBox>
+
+      <Button Grid.Column="1" Command="{Binding ClearCategoryPriorityCommand}" Content="Clear Priority" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+    </Grid>
+
+    <Grid ColumnDefinitions="5*, 5*" ColumnSpacing="8">
+      <Button Grid.Column="0"  Command="{Binding SaveCategoryCommand}" Content="Save" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+      <Button Grid.Column="1" Command="{Binding DeleteCategoryCommand}" IsEnabled="{Binding CanDeleteCategory}" Content="Delete Category" Background="#FF4444" Foreground="White" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+    </Grid>
+  </StackPanel>
+</UserControl>
